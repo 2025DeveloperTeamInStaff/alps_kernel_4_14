@@ -1,0 +1,18 @@
+{
+  "page_size": 2048,
+  "header_version": 2,
+  "os_version": 369099091,
+  "kernel_addr": 1074266112,
+  "ramdisk_addr": 1426063360,
+  "second_addr": 0,
+  "tags_addr": 1409286144,
+  "name": "",
+  "cmdline": "bootopt=64S3,32N2,64N2 buildvariant=user",
+  "partition_size": 33554432,
+  "extra_fixed": {
+    "1036": 124,
+    "1037": 6,
+    "1047": 84
+  },
+  "extra_dtb_size_at": 1040
+}

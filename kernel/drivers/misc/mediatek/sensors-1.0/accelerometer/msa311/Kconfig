@@ -1,0 +1,11 @@
+config MTK_MSA311
+	bool "MSA311 g-sensor for MediaTek package"
+	default y
+	help
+	  MSA311 is a tri-axial, low-g accelerometer from MEMSensing /
+	  Memsic with I2C digital output, 12 bit resolution and
+	  +-2g/+-4g/+-8g/+-16g selectable full scale.
+	  This option enables the MSA311 accelerometer driver for the
+	  MediaTek sensors-1.0 (hwmsen) framework.
+	  Default y so that a plain oldconfig keeps the sensor alive on
+	  k71v1_64_bsp boards that carry this chip.

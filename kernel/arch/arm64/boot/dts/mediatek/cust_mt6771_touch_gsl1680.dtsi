@@ -1,0 +1,102 @@
+/*
+ * GSL1680 (Silead) capacitive touch panel for MT6771 / k71v1_64_bsp.
+ *
+ * Wiring: EINT = GPIO1, RESET = GPIO2, i2c0 (i2c@11007000), slave address 0x5d.
+ * Panel resolution: 400 x 960.
+ *
+ * SPDX-License-Identifier: GPL-2.0
+ *
+ * NOTE: include this file from the DTS that is actually appended to the
+ * boot image.  With the current .config
+ *   CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE_NAMES="mediatek/mt6771"
+ * that is arch/arm64/boot/dts/mediatek/mt6771.dts (k71v1_64_bsp.dts is not
+ * built at all).  Requires <dt-bindings/interrupt-controller/irq.h> to be
+ * included before this file (both mt6771.dts and k71v1_64_bsp.dts do).
+ */
+
+&touch {
+	compatible = "mediatek,touch";
+	tpd-resolution = <400 960>;
+	use-tpd-button = <0>;
+	tpd-key-num = <0>;
+	tpd-max-touch-num = <5>;
+	tpd-filter-enable = <1>;
+	tpd-filter-pixel-density = <146>;
+
+	pinctrl-names = "default", "state_eint_as_int",
+			"state_eint_output0", "state_eint_output1",
+			"state_rst_output0", "state_rst_output1";
+	pinctrl-0 = <&ctp_pins_default>;
+	pinctrl-1 = <&ctp_pins_eint_as_int>;
+	pinctrl-2 = <&ctp_pins_eint_output0>;
+	pinctrl-3 = <&ctp_pins_eint_output1>;
+	pinctrl-4 = <&ctp_pins_rst_output0>;
+	pinctrl-5 = <&ctp_pins_rst_output1>;
+
+	/*
+	 * MTK pio interrupt specifier: <pin  type  eint_num  debounce>.
+	 * GPIO1 is EINT1.  Edge rising to match the gsl1680 driver's
+	 * request_irq(..., IRQF_TRIGGER_RISING, ...).
+	 */
+	interrupt-parent = <&pio>;
+	interrupts = <1 IRQ_TYPE_EDGE_RISING 1 0>;
+
+	status = "okay";
+};
+
+&pio {
+	ctp_pins_default: eint0default {
+	};
+	ctp_pins_eint_as_int: eint@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO1__FUNC_GPIO1>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+	};
+	ctp_pins_eint_output0: eintoutput0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO1__FUNC_GPIO1>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+	ctp_pins_eint_output1: eintoutput1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO1__FUNC_GPIO1>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+	ctp_pins_rst_output0: rstoutput0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO2__FUNC_GPIO2>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+	ctp_pins_rst_output1: rstoutput1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO2__FUNC_GPIO2>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+};
+
+/*
+ * The gsl1680 driver's i2c_driver matches compatible "mediatek,cap_touch",
+ * so this client node is what actually triggers gsl_probe().
+ */
+&i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	cap_touch@5d {
+		compatible = "mediatek,cap_touch";
+		reg = <0x5d>;
+		interrupt-parent = <&pio>;
+		interrupts = <1 IRQ_TYPE_EDGE_RISING 1 0>;
+		status = "okay";
+	};
+};
